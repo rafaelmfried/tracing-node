@@ -1,0 +1,17 @@
+{
+  "name": "tracing-node",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Implementação Node/TypeScript equivalente da aula de tracing — sync vs Promise.all",
+  "author": "Rafael Friederick — Unnamed-Lab <https://unnamed-lab.com>",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "echo 'TODO: configurar fastify + tsx'",
+    "build": "echo 'TODO: configurar tsc'",
+    "test": "echo 'TODO: configurar vitest + testcontainers'"
+  }
+}
