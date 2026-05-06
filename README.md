@@ -10,17 +10,17 @@
 
 Mesma demo da versão Go, em outra linguagem — para mostrar que **paralelizar I/O** é um conceito de modelagem, não de stack:
 
-| Linguagem | Sequencial             | Paralelo                  |
-| --------- | ---------------------- | ------------------------- |
-| Go        | `for { runQuery() }`   | `errgroup` + goroutines   |
-| Node      | `for...of` com `await` | `Promise.all([...])`      |
+| Linguagem | Sequencial             | Paralelo                |
+| --------- | ---------------------- | ----------------------- |
+| Go        | `for { runQuery() }`   | `errgroup` + goroutines |
+| Node      | `for...of` com `await` | `Promise.all([...])`    |
 
 Duas rotas, exatamente o mesmo trabalho:
 
-| Rota             | Como executa                              | Tempo esperado     |
-| ---------------- | ----------------------------------------- | ------------------ |
-| `GET /sync`      | `for...of` com `await` — uma por vez      | ≈ N × `SLEEP`      |
-| `GET /parallel`  | `Promise.all` — todas dispara juntas      | ≈ 1 × `SLEEP`      |
+| Rota            | Como executa                         | Tempo esperado |
+| --------------- | ------------------------------------ | -------------- |
+| `GET /sync`     | `for...of` com `await` — uma por vez | ≈ N × `SLEEP`  |
+| `GET /parallel` | `Promise.all` — todas dispara juntas | ≈ 1 × `SLEEP`  |
 
 Cada query "lenta" é um `pg_sleep` no Postgres, idêntico ao Go — para que o **waterfall do Tempo** seja diretamente comparável.
 
@@ -95,10 +95,12 @@ Endereços:
 ## 5. Roteiro da aula
 
 1. **Bater as rotas:**
+
    ```bash
    curl -s localhost:8091/sync     | jq
    curl -s localhost:8091/parallel | jq
    ```
+
    A resposta JSON tem `totalMs`. Você já vê a diferença antes de abrir o Grafana.
 
 2. **Abrir o Grafana** (do tracing-go) → **Tracing — Home** dashboard. Os traces de `tracing-node` aparecem ao lado dos de `tracing-go` com o mesmo formato de waterfall.
@@ -136,15 +138,15 @@ make up / make down     # containers
 
 ## 8. Equivalências com o Go
 
-| Conceito              | Go                              | Node                              |
-| --------------------- | ------------------------------- | --------------------------------- |
-| Pool                  | `pgxpool.Pool`                  | `pg.Pool`                         |
-| Tracer manual         | `otel.Tracer(...)`              | `trace.getTracer(...)`            |
-| Span                  | `tracer.Start(ctx, "...")`      | `tracer.startActiveSpan(...)`     |
-| Sequencial            | `for { runQuery(ctx, ...) }`    | `for await (const x of names)`    |
-| Paralelo              | `errgroup.Go(...)`              | `Promise.all(names.map(...))`     |
-| Cancelamento em grupo | `errgroup.WithContext`          | `Promise.all` rejeita na 1ª falha |
-| Speedup esperado      | ~3x (3 queries, sleep=1s)       | ~3x (idem)                        |
+| Conceito              | Go                           | Node                              |
+| --------------------- | ---------------------------- | --------------------------------- |
+| Pool                  | `pgxpool.Pool`               | `pg.Pool`                         |
+| Tracer manual         | `otel.Tracer(...)`           | `trace.getTracer(...)`            |
+| Span                  | `tracer.Start(ctx, "...")`   | `tracer.startActiveSpan(...)`     |
+| Sequencial            | `for { runQuery(ctx, ...) }` | `for await (const x of names)`    |
+| Paralelo              | `errgroup.Go(...)`           | `Promise.all(names.map(...))`     |
+| Cancelamento em grupo | `errgroup.WithContext`       | `Promise.all` rejeita na 1ª falha |
+| Speedup esperado      | ~3x (3 queries, sleep=1s)    | ~3x (idem)                        |
 
 ---
 
