@@ -1,5 +1,3 @@
-COMPOSE_FILE_PATH=./docker/compose.yaml
-
 # Terminal colors
 RESET=\033[0m
 CYAN=\033[36m
@@ -9,7 +7,7 @@ RED=\033[31m
 
 .DEFAULT_GOAL := help
 
-.PHONY: help install dev typecheck test test-unit test-e2e build up down restart logs clean
+.PHONY: help install dev typecheck test test-unit test-e2e build swagger clean
 
 help: ## Mostra esta tela de ajuda com todos os targets documentados
 	@./scripts/make-help.sh $(firstword $(MAKEFILE_LIST))
@@ -38,6 +36,13 @@ test-unit: ## Roda só os testes em tests/unit/
 test-e2e: ## Roda só os testes em tests/e2e/
 	@pnpm test:e2e
 
+##@ Documentação
+
+swagger: ## Gera docs/swagger.{json,yaml} a partir do schema do Fastify (sem subir DB)
+	@printf "$(CYAN)Generating OpenAPI specs from Fastify schema...$(RESET)\n"
+	@pnpm openapi
+	@printf "$(GREEN)Specs gerados em docs/.$(RESET)\n"
+
 ##@ Build
 
 build: ## tsc build em ./dist
@@ -45,28 +50,14 @@ build: ## tsc build em ./dist
 	@pnpm build
 	@printf "$(GREEN)Build at ./dist.$(RESET)\n"
 
-##@ Ambiente Docker
-
-up: ## Sobe api-dev + postgres do tracing-node (porta 8091)
-	@printf "$(YELLOW)Starting tracing-node containers...$(RESET)\n"
-	@docker compose -f $(COMPOSE_FILE_PATH) --env-file .env up -d --build
-	@printf "$(GREEN)Containers up.$(RESET)\n"
-
-down: ## Para os containers
-	@printf "$(RED)Stopping containers...$(RESET)\n"
-	@docker compose -f $(COMPOSE_FILE_PATH) --env-file .env down
-	@printf "$(GREEN)Containers stopped.$(RESET)\n"
-
-restart: ## down + up
-	@$(MAKE) down
-	@$(MAKE) up
-
-logs: ## Tail dos logs do api-dev
-	@docker compose -f $(COMPOSE_FILE_PATH) logs -f api-dev
-
 ##@ Limpeza
 
 clean: ## Remove node_modules, dist e coverage
 	@printf "$(YELLOW)Cleaning...$(RESET)\n"
 	@rm -rf node_modules dist coverage
 	@printf "$(GREEN)Done.$(RESET)\n"
+
+# Para subir o ambiente completo (Postgres + Tempo + Grafana + esta API),
+# use o monorepo pai:  https://github.com/rafaelmfried/tracing
+#   cd ..
+#   make up node     # ou: make up all

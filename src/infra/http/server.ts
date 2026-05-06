@@ -73,14 +73,26 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
     },
   });
 
+  // Padrão idêntico ao tracing-go (swaggo/swag + gin-swagger):
+  //   - UI:        /swagger/index.html
+  //   - JSON:      /swagger/doc.json    (alias do Fastify default /swagger/json)
+  //   - YAML:      /swagger/doc.yaml
+  // A raiz `/` redireciona para a UI.
   await app.register(swaggerUI, {
     routePrefix: '/swagger',
     uiConfig: { docExpansion: 'list', deepLinking: true },
     staticCSP: true,
   });
 
+  app.get('/swagger/doc.json', async (_req, reply) => {
+    reply.type('application/json').send(app.swagger());
+  });
+  app.get('/swagger/doc.yaml', async (_req, reply) => {
+    reply.type('application/yaml').send(app.swagger({ yaml: true }));
+  });
+
   app.get('/', async (_req, reply) => {
-    reply.redirect('/swagger', 302);
+    reply.redirect('/swagger/index.html', 302);
   });
 
   await registerRoutes(app, {

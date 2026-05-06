@@ -1,0 +1,315 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Tracing API (Node)",
+    "version": "1.0",
+    "description": "API educacional comparando queries sequenciais (await em loop) vs paralelas (Promise.all), instrumentada com OpenTelemetry. Equivalente Node do tracing-go.",
+    "contact": {
+      "name": "Rafael Friederick",
+      "url": "https://unnamed-lab.com"
+    },
+    "license": {
+      "name": "MIT"
+    }
+  },
+  "components": {
+    "schemas": {}
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Health check",
+        "tags": [
+          "system"
+        ],
+        "description": "Retorna o status atual do serviço e o tempo desde o start do processo. Resposta real (Content-Type: application/json): `{\"status\":\"ok\",\"uptime\":\"42h31m12s\"}`.",
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "ok"
+                      ],
+                      "example": "ok"
+                    },
+                    "uptime": {
+                      "type": "string",
+                      "example": "42h31m12s"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "uptime"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "example": "connection refused"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sync": {
+      "get": {
+        "summary": "Executa queries em sequência (await em loop)",
+        "tags": [
+          "demo"
+        ],
+        "description": "Roda 3 queries simuladas (pg_sleep) uma após a outra. Tempo total ≈ N × QUERY_SLEEP_SECONDS.",
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mode": {
+                      "type": "string",
+                      "enum": [
+                        "sequential",
+                        "parallel"
+                      ]
+                    },
+                    "totalMs": {
+                      "type": "integer",
+                      "example": 1009
+                    },
+                    "results": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string",
+                            "example": "users"
+                          },
+                          "value": {
+                            "type": "string"
+                          },
+                          "durationMs": {
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "value",
+                          "durationMs"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "mode",
+                    "totalMs",
+                    "results"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "example": "connection refused"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "example": "connection refused"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "example": "connection refused"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/parallel": {
+      "get": {
+        "summary": "Executa queries em paralelo via Promise.all",
+        "tags": [
+          "demo"
+        ],
+        "description": "Roda 3 queries simuladas (pg_sleep) concorrentemente. Tempo total ≈ 1 × QUERY_SLEEP_SECONDS.",
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mode": {
+                      "type": "string",
+                      "enum": [
+                        "sequential",
+                        "parallel"
+                      ]
+                    },
+                    "totalMs": {
+                      "type": "integer",
+                      "example": 1009
+                    },
+                    "results": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string",
+                            "example": "users"
+                          },
+                          "value": {
+                            "type": "string"
+                          },
+                          "durationMs": {
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "value",
+                          "durationMs"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "mode",
+                    "totalMs",
+                    "results"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "example": "connection refused"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "example": "connection refused"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "example": "connection refused"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

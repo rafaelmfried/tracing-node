@@ -56,7 +56,8 @@ Instrumentação automática: spans HTTP via `instrumentation-http`/`instrumenta
 │   ├── helpers/postgres.ts             # testcontainers fixture
 │   ├── unit/queries.test.ts            # integração: queries vs pool real
 │   └── e2e/api.e2e.test.ts             # E2E HTTP via Fastify .inject()
-├── docker/{Dockerfile, compose.yaml}
+├── docs/{swagger.json,swagger.yaml}    # spec OpenAPI versionado (gerado por make swagger)
+├── docker/Dockerfile                   # build da app (multi-stage)
 ├── Makefile
 ├── package.json
 └── tsconfig.json
@@ -76,17 +77,25 @@ pnpm install
 pnpm dev
 ```
 
-### 4.2. Containerizado
+### 4.2. Containerizado (via monorepo pai)
+
+A infra (Postgres, Tempo, Grafana, Prometheus) vive no [monorepo pai](https://github.com/rafaelmfried/tracing). Este submódulo contém **apenas a aplicação Node**.
 
 ```bash
-make up         # sobe api-dev + postgres
+cd ..              # entra no monorepo
+make up node       # sobe Postgres + Tempo + esta API
+# OU
+make up all        # sobe também o Go, Grafana, Prometheus
 ```
 
 Endereços:
 
 - API: <http://localhost:8091>
-- Swagger UI: <http://localhost:8091/swagger> (raiz `/` redireciona)
-- OpenAPI JSON: <http://localhost:8091/swagger/json>
+- Swagger UI: <http://localhost:8091/swagger/index.html> (raiz `/` redireciona)
+- OpenAPI JSON: <http://localhost:8091/swagger/doc.json>
+- OpenAPI YAML: <http://localhost:8091/swagger/doc.yaml>
+
+> Mesmo formato de URL do `tracing-go` (`/swagger/index.html`, `/swagger/doc.json`) — o spec versionado fica em `docs/` e é regenerado offline com `make swagger` (script `scripts/generate-openapi.ts`, igual ao `swag init` do Go).
 
 > A porta padrão é **8091** para não bater com a versão Go (8090). Os dois podem rodar lado a lado e exportar para o mesmo Tempo.
 
@@ -130,8 +139,10 @@ make help               # mostra todos os targets do Makefile
 make test               # vitest completo (unit + e2e, requer Docker)
 make test-unit          # só tests/unit
 make test-e2e           # só tests/e2e
+make swagger            # regera docs/swagger.{json,yaml}
+make build              # tsc → ./dist
 pnpm typecheck          # tsc --noEmit
-make up / make down     # containers
+# infra (Postgres + Tempo + Grafana): no monorepo pai → make up node
 ```
 
 ---
